@@ -1,0 +1,23 @@
+from typing import Annotated
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+Name = Annotated[str, Field(min_length=2, max_length=80)]
+
+
+class Form(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+
+class Login(BaseModel):
+    email: EmailStr = Field(max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class Register(Login):
+    name: Name
+    password: str = Field(min_length=8, max_length=128)
+
+
+class Profile(Form):
+    name: Name
+    bio: str = Field(max_length=1000)

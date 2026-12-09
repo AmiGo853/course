@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from . import auth
 
 app = FastAPI(
     title="Гостим — аренда жилья",
@@ -6,3 +9,11 @@ app = FastAPI(
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
 )
+app.include_router(auth.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, error: RequestValidationError):
+    first = error.errors()[0]
+    message = first.get("ctx", {}).get("error") or "Проверьте значения полей формы"
+    return JSONResponse(status_code=422, content={"detail": str(message)})
