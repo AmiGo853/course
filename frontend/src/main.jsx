@@ -10,6 +10,9 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
+import { Compass, UserRound } from 'lucide-react'
+import Catalog from './Catalog'
+import Detail from './Detail'
 import { Auth, Profile } from './Account'
 import { Brand, Empty, Feedback, Problem } from './shared'
 import { useSession } from './state'
@@ -49,11 +52,13 @@ function Layout() {
           <Brand />
           <nav aria-label="Основная навигация">
             <NavLink end to="/">
-              Главная
+              <Compass />
+              Поиск жилья
             </NavLink>
           </nav>
           <div className="header-account">
             <Link className="login" to={user ? '/profile' : '/login'}>
+              <UserRound size={17} />
               {user ? user.name : 'Войти'}
             </Link>
           </div>
@@ -76,14 +81,8 @@ createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <Routes>
       <Route element={<Layout />}>
-        <Route
-          index
-          element={
-            <section className="inner">
-              <h1>Гостим — аренда жилья</h1>
-            </section>
-          }
-        />
+        <Route index element={<Catalog />} />
+        <Route path="stays/:id" element={<Detail />} />
         <Route path="login" element={<Auth key="login" />} />
         <Route path="register" element={<Auth key="register" register />} />
         <Route element={<Private />}>
@@ -94,7 +93,7 @@ createRoot(document.getElementById('root')).render(
           element={
             <Empty title="Страница не найдена">
               <Link className="primary" to="/">
-                На главную
+                Вернуться в каталог
               </Link>
             </Empty>
           }

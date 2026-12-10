@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from . import auth
+from . import auth, catalog
 
 app = FastAPI(
     title="Гостим — аренда жилья",
@@ -9,7 +9,8 @@ app = FastAPI(
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
 )
-app.include_router(auth.router)
+for router in (auth.router, catalog.router):
+    app.include_router(router)
 
 
 @app.exception_handler(RequestValidationError)

@@ -1,6 +1,9 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+Kind = Literal["Квартира", "Дом", "Домик", "Студия"]
+Amenity = Literal["Wi-Fi", "Кухня", "Парковка", "Кондиционер", "Балкон", "Камин"]
+Photo = Literal["cabin", "loft", "chalet", "studio", "villa", "flat", "room"]
 Name = Annotated[str, Field(min_length=2, max_length=80)]
 
 

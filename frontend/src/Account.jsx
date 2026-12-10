@@ -42,6 +42,7 @@ export function Auth({ register = false }) {
   }
   return (
     <div className="auth-layout">
+      <div className="auth-photo" role="img" aria-label="Горное озеро" />
       <div className="auth-box">
         <Back />
         <h1>{register ? 'Регистрация' : 'С возвращением'}</h1>

@@ -1,7 +1,6 @@
-"""Начальная таблица пользователей."""
-
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import ARRAY
 
 revision = "001"
 down_revision = None
@@ -16,7 +15,24 @@ def upgrade():
         sa.Column("password_hash", sa.String(255), nullable=False),
         sa.Column("bio", sa.Text, nullable=False),
     )
+    op.create_table(
+        "listings",
+        sa.Column("id", sa.Integer, primary_key=True),
+        sa.Column("owner_id", sa.Integer, sa.ForeignKey("users.id"), nullable=False),
+        sa.Column("title", sa.String(100), nullable=False),
+        sa.Column("city", sa.String(80), nullable=False),
+        sa.Column("address", sa.String(150), nullable=False),
+        sa.Column("kind", sa.String(30), nullable=False),
+        sa.Column("price", sa.Integer, nullable=False),
+        sa.Column("capacity", sa.Integer, nullable=False),
+        sa.Column("amenities", ARRAY(sa.String), nullable=False),
+        sa.Column("description", sa.Text, nullable=False),
+        sa.Column("image", sa.String(40), nullable=False),
+        sa.Column("archived", sa.Boolean, nullable=False),
+        sa.CheckConstraint("price > 0 AND capacity > 0"),
+    )
 
 
 def downgrade():
+    op.drop_table("listings")
     op.drop_table("users")
