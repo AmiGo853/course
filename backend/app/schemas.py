@@ -24,3 +24,15 @@ class Register(Login):
 class Profile(Form):
     name: Name
     bio: str = Field(max_length=1000)
+
+
+class ListingInput(Form):
+    title: str = Field(min_length=3, max_length=100)
+    city: Name
+    address: str = Field(min_length=3, max_length=150)
+    kind: Kind
+    price: int = Field(ge=1, le=1000000)
+    capacity: int = Field(ge=1, le=30)
+    description: str = Field(min_length=10, max_length=4000)
+    amenities: list[Amenity] = Field(max_length=6)
+    image: Photo

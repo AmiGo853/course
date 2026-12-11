@@ -28,3 +28,9 @@ class Listing(Base):
     image: Mapped[str] = mapped_column(String(40))
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
     owner: Mapped[User] = relationship()
+
+
+class Favorite(Base):
+    __tablename__ = "favorites"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    listing_id: Mapped[int] = mapped_column(ForeignKey("listings.id"), primary_key=True)

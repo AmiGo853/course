@@ -31,8 +31,15 @@ def upgrade():
         sa.Column("archived", sa.Boolean, nullable=False),
         sa.CheckConstraint("price > 0 AND capacity > 0"),
     )
+    op.create_table(
+        "favorites",
+        sa.Column("user_id", sa.Integer, sa.ForeignKey("users.id"), primary_key=True),
+        sa.Column(
+            "listing_id", sa.Integer, sa.ForeignKey("listings.id"), primary_key=True
+        ),
+    )
 
 
 def downgrade():
-    op.drop_table("listings")
-    op.drop_table("users")
+    for table in ("favorites", "listings", "users"):
+        op.drop_table(table)

@@ -1,8 +1,15 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { House } from 'lucide-react'
 import { api } from './api'
 import { useSession } from './state'
-import { Back, Field, Problem } from './shared'
+import {
+  Back,
+  Empty,
+  Field,
+  Grid,
+  Problem,
+} from './shared'
 
 export function Auth({ register = false }) {
   const { signIn } = useSession(),
@@ -24,7 +31,7 @@ export function Auth({ register = false }) {
         method: 'POST',
         body: { email, password, ...(register && { name: name.trim() }) },
       })
-      signIn(data)
+      await signIn(data)
       const target = location.state?.from
       nav(
         typeof target === 'string' &&
@@ -48,8 +55,8 @@ export function Auth({ register = false }) {
         <h1>{register ? 'Регистрация' : 'С возвращением'}</h1>
         <p className="muted">
           {register
-            ? 'Создайте аккаунт в «Гостим».'
-            : 'Войдите, чтобы открыть профиль.'}
+            ? 'Создайте аккаунт, чтобы сохранять и публиковать объявления.'
+            : 'Войдите, чтобы управлять объявлениями и избранным.'}
         </p>
         <form className="stack" onSubmit={submit}>
           {register && (
@@ -102,6 +109,25 @@ export function Auth({ register = false }) {
         </p>
       </div>
     </div>
+  )
+}
+export function Favorites() {
+  const { favorites } = useSession()
+  return (
+    <section className="inner">
+      <Back />
+      <h1>Избранное</h1>
+      {favorites.length ? (
+        <Grid items={favorites} />
+      ) : (
+        <Empty title="Здесь будет избранное">
+          <p>Нажмите на сердце у понравившегося жилья.</p>
+          <Link className="primary" to="/">
+            Найти жильё
+          </Link>
+        </Empty>
+      )}
+    </section>
   )
 }
 export function Profile() {
@@ -176,6 +202,10 @@ export function Profile() {
         </button>
       </form>
       <div className="actions">
+        <Link to="/host" className="secondary">
+          <House size={16} />
+          Мои объявления
+        </Link>
         <button
           className="link-btn"
           onClick={() => {

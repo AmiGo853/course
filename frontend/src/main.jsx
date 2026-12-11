@@ -10,10 +10,11 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
-import { Compass, UserRound } from 'lucide-react'
+import { Compass, Heart, House, UserRound } from 'lucide-react'
 import Catalog from './Catalog'
 import Detail from './Detail'
-import { Auth, Profile } from './Account'
+import { Auth, Favorites, Profile } from './Account'
+import { EditListing, Host, NewListing } from './Host'
 import { Brand, Empty, Feedback, Problem } from './shared'
 import { useSession } from './state'
 import './style.css'
@@ -55,8 +56,18 @@ function Layout() {
               <Compass />
               Поиск жилья
             </NavLink>
+            <NavLink to="/favorites">
+              <Heart />
+              Избранное
+            </NavLink>
           </nav>
           <div className="header-account">
+            {user && (
+              <Link className="host-link" to="/host">
+                <House size={16} />
+                Моё жильё
+              </Link>
+            )}
             <Link className="login" to={user ? '/profile' : '/login'}>
               <UserRound size={17} />
               {user ? user.name : 'Войти'}
@@ -86,7 +97,11 @@ createRoot(document.getElementById('root')).render(
         <Route path="login" element={<Auth key="login" />} />
         <Route path="register" element={<Auth key="register" register />} />
         <Route element={<Private />}>
+          <Route path="favorites" element={<Favorites />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="host" element={<Host />} />
+          <Route path="host/new" element={<NewListing />} />
+          <Route path="host/:id/edit" element={<EditListing />} />
         </Route>
         <Route
           path="*"

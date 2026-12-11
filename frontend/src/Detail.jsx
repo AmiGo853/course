@@ -1,10 +1,12 @@
 import React from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { Check, MapPin, UsersRound, House } from 'lucide-react'
-import { Back, Feedback, imageUrl, money, useData } from './shared'
+import { Back, Feedback, HeartButton, imageUrl, money, useData } from './shared'
+import { useSession } from './state'
 
 export default function Detail() {
   const { id } = useParams()
+  const { user } = useSession()
   const itemState = useData('/listings/' + id)
   const item = itemState.data
   if (!item) return <Feedback state={itemState} />
@@ -18,6 +20,9 @@ export default function Detail() {
             {item.city} · {item.address}
           </p>
           <h1>{item.title}</h1>
+        </div>
+        <div className="detail-heart">
+          <HeartButton id={item.id} />
         </div>
       </div>
       <div className="detail-layout">
@@ -62,6 +67,11 @@ export default function Detail() {
           <div className="booking-price">
             <b>{money(item.price)}</b> / ночь
           </div>
+          {user?.id === item.owner_id && (
+            <Link className="primary" to={'/host/' + item.id + '/edit'}>
+              Редактировать объявление
+            </Link>
+          )}
         </aside>
       </div>
     </section>

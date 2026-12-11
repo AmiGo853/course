@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { House, LoaderCircle, SearchX } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Heart, House, LoaderCircle, SearchX } from 'lucide-react'
 import { api } from './api'
+import { useSession } from './state'
 
 export const kinds = ['Квартира', 'Дом', 'Домик', 'Студия']
 export const amenities = [
@@ -11,6 +12,15 @@ export const amenities = [
   'Кондиционер',
   'Балкон',
   'Камин',
+]
+export const photos = [
+  'chalet',
+  'loft',
+  'cabin',
+  'studio',
+  'villa',
+  'flat',
+  'room',
 ]
 export const imageUrl = (image) => '/images/' + image + '.jpg'
 export const money = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' ₽'
@@ -64,6 +74,49 @@ export function Brand() {
     </Link>
   )
 }
+export function HeartButton({ id }) {
+  const { user, favorites, refreshFavorites } = useSession()
+  const location = useLocation(),
+    nav = useNavigate()
+  const saved = favorites.some((x) => x.id === id)
+  const [pending, setPending] = useState(false),
+    [error, setError] = useState('')
+  async function toggle() {
+    if (!user)
+      return nav('/login', {
+        state: { from: location.pathname + location.search },
+      })
+    setPending(true)
+    setError('')
+    try {
+      await api('/me/favorites/' + id, { method: saved ? 'DELETE' : 'PUT' })
+      await refreshFavorites()
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setPending(false)
+    }
+  }
+  return (
+    <>
+      <button
+        className={'heart ' + (saved ? 'saved' : '')}
+        type="button"
+        aria-label={saved ? 'Убрать из избранного' : 'В избранное'}
+        aria-pressed={saved}
+        onClick={toggle}
+        disabled={pending}
+      >
+        <Heart size={18} />
+      </button>
+      {error && (
+        <span className="card-error" role="alert">
+          {error}
+        </span>
+      )}
+    </>
+  )
+}
 export function Card({ item, search = '' }) {
   const href = '/stays/' + item.id + search
   const heading = item.kind + ', ' + item.city
@@ -72,6 +125,7 @@ export function Card({ item, search = '' }) {
       <Link to={href} className="card-cover">
         <img src={imageUrl(item.image)} alt={item.title} loading="lazy" />
       </Link>
+      <HeartButton id={item.id} />
       <div className="card-info">
         <h3>
           <Link to={href}>{heading}</Link>
