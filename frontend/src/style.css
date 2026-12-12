@@ -236,7 +236,7 @@ footer {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 1.6fr 1fr auto;
+  grid-template-columns: 1.14fr 1.05fr 0.82fr auto;
   align-items: center;
   margin: 28px 0 0;
   padding: 13px 15px 13px 7px;
@@ -269,6 +269,7 @@ footer {
   font-size: 0.89rem;
   font-weight: 650;
 }
+.search-cell small,
 .search-cell input,
 .search-cell select {
   border: 0;
@@ -293,9 +294,31 @@ footer {
 .search-cell select {
   width: auto;
 }
+.date-wrap,
 .guest {
   border-left: 1px solid var(--line);
   position: relative;
+}
+.dates {
+  width: 100%;
+}
+.dates > svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.date-pop {
+  position: absolute;
+  top: calc(100% + 17px);
+  left: 0;
+  z-index: 5;
+  min-width: 250px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 30px #18211220;
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
 }
 .primary,
 .secondary,
@@ -331,6 +354,9 @@ footer {
 }
 .secondary:hover {
   background: var(--hover);
+}
+.wide {
+  width: 100%;
 }
 .catalog {
   padding-top: 30px;
@@ -425,6 +451,7 @@ footer {
   padding: 12px 1px 0;
 }
 .card-meta,
+.rating,
 .location,
 .specs,
 .specs span,
@@ -443,6 +470,14 @@ footer {
 .card-meta strong {
   color: var(--ink);
   font-weight: 600;
+}
+.rating {
+  color: light-dark(#394331, #c8c8c8);
+  font-weight: 650;
+}
+.rating svg {
+  fill: currentColor;
+  color: light-dark(#a25735, #d99575);
 }
 .card h3 {
   margin: 0 0 4px;
@@ -531,14 +566,14 @@ legend {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.danger {
+  color: light-dark(#a44932, #e4a28d);
+}
 .dialog {
   width: min(460px, 94vw);
   padding: 24px;
   color: var(--ink);
   box-shadow: 0 15px 70px #0002;
-}
-.danger {
-  color: light-dark(#a44932, #e4a28d);
 }
 .dialog::backdrop {
   background: #20261e65;
@@ -670,6 +705,10 @@ legend {
   top: 18px;
   box-shadow: 0 5px 20px #29322509;
 }
+.booking form {
+  display: grid;
+  gap: 14px;
+}
 .booking-price {
   color: var(--muted);
   margin-bottom: 15px;
@@ -677,6 +716,23 @@ legend {
 .booking-price b {
   color: var(--ink);
   font-size: 1.65rem;
+}
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.review {
+  background: light-dark(#f0f2eb, #272a26);
+  padding: 15px 18px;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.review small {
+  font-size: 0.82rem;
 }
 .auth-layout {
   display: grid;
@@ -729,6 +785,17 @@ legend {
   display: grid;
   justify-items: end;
   gap: 12px;
+}
+.status {
+  border-radius: 20px;
+  background: #e6eddf;
+  color: #3c583c;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+}
+.cancelled {
+  background: #f3ebe4;
+  color: #795641;
 }
 .account-id {
   gap: 15px;
@@ -802,7 +869,7 @@ legend {
     height: 20px;
   }
   .searchbar {
-    grid-template-columns: 1.6fr 1fr auto;
+    grid-template-columns: 1.1fr 1fr 0.75fr auto;
   }
   .search-cell {
     padding-inline: 12px;
@@ -816,6 +883,9 @@ legend {
   }
   .booking {
     padding: 18px;
+  }
+  .dates > svg:last-child {
+    display: none;
   }
 }
 @media (max-width: 760px) {
@@ -854,10 +924,13 @@ legend {
     border-left: 0;
   }
   .search-submit {
-    grid-column: 1 / -1;
     margin: 0 5px;
     padding: 10px;
     min-height: 42px;
+  }
+  .date-pop {
+    right: 0;
+    left: auto;
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -919,6 +992,7 @@ legend {
     width: 17px;
   }
   .search-cell b,
+  .search-cell small,
   .search-cell input,
   .search-cell select {
     font-size: 0.81rem;

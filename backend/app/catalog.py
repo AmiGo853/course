@@ -1,16 +1,18 @@
+from datetime import date
 from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import or_, select
+from sqlalchemy import exists, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 from .auth import DB, Member
-from .models import Favorite, Listing
+from .models import Booking, Favorite, Listing
 from .schemas import Amenity, Kind, ListingInput
 
 router = APIRouter(prefix="/api")
 
 
 def listing_view(item: Listing) -> dict:
+    reviews = item.reviews
     return {
         **{
             k: getattr(item, k)
@@ -30,6 +32,10 @@ def listing_view(item: Listing) -> dict:
             )
         },
         "host": item.owner.name,
+        "rating": round(sum(r.rating for r in reviews) / len(reviews), 1)
+        if reviews
+        else None,
+        "review_count": len(reviews),
     }
 
 
@@ -46,8 +52,16 @@ def require_owner(owner: int, current: int) -> None:
         raise HTTPException(403, "Только владелец может изменить эту запись")
 
 
+def overlap(arrival: date, departure: date):
+    return (
+        Booking.cancelled.is_(False),
+        Booking.arrival < departure,
+        Booking.departure > arrival,
+    )
+
+
 def listing_rows(db: Session, query) -> list[dict]:
-    query = query.options(selectinload(Listing.owner))
+    query = query.options(selectinload(Listing.owner), selectinload(Listing.reviews))
     return [listing_view(item) for item in db.scalars(query)]
 
 
@@ -60,6 +74,8 @@ def listings(
     min_price: Annotated[int, Query(ge=0)] = 0,
     max_price: Annotated[int | None, Query(ge=0)] = None,
     amenities: Annotated[list[Amenity] | None, Query()] = None,
+    arrival: date | None = None,
+    departure: date | None = None,
 ) -> list[dict]:
     query = select(Listing).where(
         Listing.archived.is_(False),
@@ -83,6 +99,19 @@ def listings(
         query = query.where(Listing.kind == kind)
     if amenities:
         query = query.where(Listing.amenities.contains(amenities))
+    if arrival or departure:
+        if (
+            not arrival
+            or not departure
+            or arrival < date.today()
+            or not 1 <= (departure - arrival).days <= 365
+        ):
+            raise HTTPException(422, "Выберите корректные даты заезда и выезда")
+        query = query.where(
+            ~exists().where(
+                Booking.listing_id == Listing.id, *overlap(arrival, departure)
+            )
+        )
     return listing_rows(db, query.order_by(Listing.id))
 
 
@@ -123,6 +152,16 @@ def update_listing(key: int, data: ListingInput, db: DB, user: Member) -> dict:
 def remove_listing(key: int, db: DB, user: Member):
     item = active_listing(db, key, lock=True)
     require_owner(item.owner_id, user.id)
+    if db.scalar(
+        select(Booking.id)
+        .where(
+            Booking.listing_id == key,
+            Booking.cancelled.is_(False),
+            Booking.departure > date.today(),
+        )
+        .limit(1)
+    ):
+        raise HTTPException(409, "У жилья есть действующие бронирования")
     item.archived = True
     db.commit()
 

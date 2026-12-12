@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Heart, House, LoaderCircle, SearchX } from 'lucide-react'
+import { Heart, Star, House, LoaderCircle, SearchX } from 'lucide-react'
 import { api } from './api'
 import { useSession } from './state'
 
@@ -24,6 +24,22 @@ export const photos = [
 ]
 export const imageUrl = (image) => '/images/' + image + '.jpg'
 export const money = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' ₽'
+export function day(offset = 0, from = new Date()) {
+  const d = new Date(from)
+  d.setDate(d.getDate() + offset)
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+export const prettyDate = (s) =>
+  new Date(s + 'T12:00:00').toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'short',
+  })
+export const nights = (a, b) =>
+  Math.round((Date.parse(b) - Date.parse(a)) / 86400000)
 export function useData(path, revision = 0) {
   const [state, set] = useState({ loading: true })
   useEffect(() => {
@@ -134,6 +150,18 @@ export function Card({ item, search = '' }) {
           <span>
             <strong>{money(item.price)}</strong> за ночь
           </span>
+          {item.rating != null && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span
+                className="rating"
+                aria-label={'Оценка ' + item.rating.toLocaleString('ru-RU')}
+              >
+                <Star size={13} aria-hidden="true" />
+                {item.rating.toFixed(1).replace('.', ',')}
+              </span>
+            </>
+          )}
         </div>
       </div>
     </article>

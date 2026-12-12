@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   MapPin,
+  CalendarDays,
   UsersRound,
   Search,
   SlidersHorizontal,
@@ -10,15 +11,20 @@ import {
   House,
   TentTree,
   BedDouble,
+  ChevronDown,
   X,
 } from 'lucide-react'
 import {
   amenities,
+  day,
   Empty,
   Feedback,
   Field,
   Grid,
   kinds,
+  nights,
+  prettyDate,
+  Problem,
   useData,
 } from './shared'
 
@@ -31,6 +37,8 @@ const tabs = [
 ]
 const blanks = {
   q: '',
+  arrival: '',
+  departure: '',
   guests: '1',
   kind: '',
   min_price: '',
@@ -137,12 +145,44 @@ function Filters({ applied, apply, close }) {
   )
 }
 function SearchBar({ applied, apply }) {
-  const [form, set] = useState(applied)
+  const [form, set] = useState(applied),
+    [dates, open] = useState(false),
+    [err, error] = useState('')
+  const panel = useRef(null)
   useEffect(() => {
     set(applied)
+    error('')
   }, [JSON.stringify(applied)])
+  useEffect(() => {
+    function outside(e) {
+      if (!panel.current?.contains(e.target)) open(false)
+    }
+    function escape(e) {
+      if (e.key === 'Escape') open(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [])
   function submit(e) {
     e.preventDefault()
+    if (
+      (form.arrival || form.departure) &&
+      (!form.arrival ||
+        !form.departure ||
+        form.arrival < day() ||
+        nights(form.arrival, form.departure) < 1 ||
+        nights(form.arrival, form.departure) > 365)
+    ) {
+      error('Выберите заезд и выезд на срок от 1 до 365 ночей')
+      open(true)
+      return
+    }
+    error('')
+    open(false)
     apply(form)
   }
   return (
@@ -159,6 +199,67 @@ function SearchBar({ applied, apply }) {
           />
         </span>
       </label>
+      <div className="date-wrap" ref={panel}>
+        <button
+          className="search-cell dates"
+          type="button"
+          onClick={() => open(!dates)}
+          aria-expanded={dates}
+        >
+          <CalendarDays />
+          <span>
+            <b>Даты поездки</b>
+            <small>
+              {form.arrival && form.departure
+                ? prettyDate(form.arrival) + ' — ' + prettyDate(form.departure)
+                : 'Добавить даты'}
+            </small>
+          </span>
+          <ChevronDown size={14} />
+        </button>
+        {dates && (
+          <div className="date-pop">
+            <Field label="Заезд">
+              <input
+                aria-label="Дата заезда"
+                type="date"
+                min={day()}
+                value={form.arrival}
+                onChange={(e) => set({ ...form, arrival: e.target.value })}
+              />
+            </Field>
+            <Field label="Выезд">
+              <input
+                aria-label="Дата выезда"
+                type="date"
+                min={form.arrival ? day(1, form.arrival + 'T12:00:00') : day(1)}
+                value={form.departure}
+                onChange={(e) => set({ ...form, departure: e.target.value })}
+              />
+            </Field>
+            <Problem message={err} />
+            <div className="actions">
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  set({ ...form, arrival: '', departure: '' })
+                  error('')
+                }}
+              >
+                Сбросить
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => open(false)}
+              >
+                Готово
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
       <label className="search-cell guest">
         <UsersRound />
         <span>
@@ -227,7 +328,7 @@ export default function Catalog() {
             <Grid items={result.data} search={'?' + params} />
           ) : (
             <Empty title="Жильё не найдено">
-              <p>Попробуйте изменить параметры поиска.</p>
+              <p>Попробуйте другие даты или расширьте поиск.</p>
               <button className="secondary" onClick={() => apply(blanks)}>
                 Сбросить параметры
               </button>

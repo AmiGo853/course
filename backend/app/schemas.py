@@ -1,5 +1,6 @@
+from datetime import date
 from typing import Annotated, Literal
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 Kind = Literal["Квартира", "Дом", "Домик", "Студия"]
 Amenity = Literal["Wi-Fi", "Кухня", "Парковка", "Кондиционер", "Балкон", "Камин"]
@@ -36,3 +37,22 @@ class ListingInput(Form):
     description: str = Field(min_length=10, max_length=4000)
     amenities: list[Amenity] = Field(max_length=6)
     image: Photo
+
+
+class Dates(Form):
+    arrival: date
+    departure: date
+    guests: int = Field(ge=1, le=30)
+
+    @model_validator(mode="after")
+    def available_period(self):
+        if self.arrival < date.today():
+            raise ValueError("Заезд должен быть сегодня или позже")
+        if not 1 <= (self.departure - self.arrival).days <= 365:
+            raise ValueError("Выберите поездку от 1 до 365 ночей")
+        return self
+
+
+class ReviewInput(Form):
+    text: str = Field(min_length=5, max_length=2000)
+    rating: int = Field(ge=1, le=5)

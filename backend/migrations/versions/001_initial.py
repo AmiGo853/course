@@ -32,14 +32,42 @@ def upgrade():
         sa.CheckConstraint("price > 0 AND capacity > 0"),
     )
     op.create_table(
+        "bookings",
+        sa.Column("id", sa.Integer, primary_key=True),
+        sa.Column("user_id", sa.Integer, sa.ForeignKey("users.id"), nullable=False),
+        sa.Column(
+            "listing_id", sa.Integer, sa.ForeignKey("listings.id"), nullable=False
+        ),
+        sa.Column("arrival", sa.Date, nullable=False),
+        sa.Column("departure", sa.Date, nullable=False),
+        sa.Column("guests", sa.Integer, nullable=False),
+        sa.Column("total", sa.Integer, nullable=False),
+        sa.Column("cancelled", sa.Boolean, nullable=False),
+        sa.CheckConstraint("departure > arrival AND guests > 0 AND total > 0"),
+    )
+    op.create_index("ix_bookings_listing_id", "bookings", ["listing_id"])
+    op.create_table(
         "favorites",
         sa.Column("user_id", sa.Integer, sa.ForeignKey("users.id"), primary_key=True),
         sa.Column(
             "listing_id", sa.Integer, sa.ForeignKey("listings.id"), primary_key=True
         ),
     )
+    op.create_table(
+        "reviews",
+        sa.Column("id", sa.Integer, primary_key=True),
+        sa.Column(
+            "listing_id", sa.Integer, sa.ForeignKey("listings.id"), nullable=False
+        ),
+        sa.Column("user_id", sa.Integer, sa.ForeignKey("users.id"), nullable=False),
+        sa.Column("rating", sa.Integer, nullable=False),
+        sa.Column("text", sa.Text, nullable=False),
+        sa.Column("created", sa.Date, nullable=False),
+        sa.UniqueConstraint("user_id", "listing_id"),
+        sa.CheckConstraint("rating BETWEEN 1 AND 5"),
+    )
 
 
 def downgrade():
-    for table in ("favorites", "listings", "users"):
+    for table in ("reviews", "favorites", "bookings", "listings", "users"):
         op.drop_table(table)

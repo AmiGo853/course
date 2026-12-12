@@ -10,10 +10,10 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
-import { Compass, Heart, House, UserRound } from 'lucide-react'
+import { Compass, Heart, House, Luggage, UserRound } from 'lucide-react'
 import Catalog from './Catalog'
 import Detail from './Detail'
-import { Auth, Favorites, Profile } from './Account'
+import { Auth, Favorites, Profile, Trips } from './Account'
 import { EditListing, Host, NewListing } from './Host'
 import { Brand, Empty, Feedback, Problem } from './shared'
 import { useSession } from './state'
@@ -60,6 +60,10 @@ function Layout() {
               <Heart />
               Избранное
             </NavLink>
+            <NavLink to="/trips">
+              <Luggage />
+              Поездки
+            </NavLink>
           </nav>
           <div className="header-account">
             {user && (
@@ -98,6 +102,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="register" element={<Auth key="register" register />} />
         <Route element={<Private />}>
           <Route path="favorites" element={<Favorites />} />
+          <Route path="trips" element={<Trips />} />
           <Route path="profile" element={<Profile />} />
           <Route path="host" element={<Host />} />
           <Route path="host/new" element={<NewListing />} />
