@@ -1,3 +1,5 @@
+"""Приёмочные сценарии на настоящем PostgreSQL в отдельной временной схеме."""
+
 import os
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -41,6 +43,13 @@ class StayScenarios(unittest.TestCase):
         with cls.admin.begin() as conn:
             conn.execute(text(f'DROP SCHEMA "{cls.schema}" CASCADE'))
         cls.admin.dispose()
+
+    def test_house_filter(self):
+        response = self.client.get("/api/listings", params={"kind": "Дом"})
+        self.assertEqual(response.status_code, 200)
+        self.assertCountEqual(
+            [item["city"] for item in response.json()], ["Архыз", "Сортавала", "Сочи"]
+        )
 
     def test_guest_and_host_journey(self):
         c = self.client

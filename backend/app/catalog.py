@@ -53,6 +53,7 @@ def require_owner(owner: int, current: int) -> None:
 
 
 def overlap(arrival: date, departure: date):
+    """Интервалы полуоткрытые: новый гость может заехать в день выезда предыдущего."""
     return (
         Booking.cancelled.is_(False),
         Booking.arrival < departure,

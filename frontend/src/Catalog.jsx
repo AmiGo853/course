@@ -9,7 +9,6 @@ import {
   LayoutGrid,
   Building2,
   House,
-  TentTree,
   BedDouble,
   ChevronDown,
   X,
@@ -32,7 +31,6 @@ const tabs = [
   ['Все варианты', LayoutGrid],
   ['Квартиры', Building2],
   ['Дома', House],
-  ['Домики', TentTree],
   ['Студии', BedDouble],
 ]
 const blanks = {
@@ -290,8 +288,10 @@ function SearchBar({ applied, apply }) {
   )
 }
 export default function Catalog() {
-  const [params, setParams] = useSearchParams(),
+  const [search, setParams] = useSearchParams(),
     [filters, show] = useState(false)
+  const params = new URLSearchParams(search)
+  if (params.get('kind') === 'Домик') params.set('kind', 'Дом')
   const f = parse(params),
     result = useData('/listings?' + params)
   const apply = (obj) => setParams(encode(obj))

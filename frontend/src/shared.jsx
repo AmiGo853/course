@@ -4,7 +4,7 @@ import { Heart, Star, House, LoaderCircle, SearchX } from 'lucide-react'
 import { api } from './api'
 import { useSession } from './state'
 
-export const kinds = ['Квартира', 'Дом', 'Домик', 'Студия']
+export const kinds = ['Квартира', 'Дом', 'Студия']
 export const amenities = [
   'Wi-Fi',
   'Кухня',
